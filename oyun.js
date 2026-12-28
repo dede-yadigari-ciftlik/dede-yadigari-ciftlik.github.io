@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),now=()=>NT??Date.now()+(window.__kay||0),i
 /* ===== AYARLAR: oyunun bütün sayıları burada, herkes için aynıdır =====
    tohum = tohum fiyatı, sat = tek ürünün fiyatı (her hasat 4 ürün), sa = büyüme süresi (saat) */
 /* yenilikler raporunun son numarası (zz_hedef.js, YENI): her yayında bir artar */
-const YNO=13;
+const YNO=14;
 const HASAT=4,CROP={bugday:{ad:'Buğday',tohum:4,sat:6,sa:1/6},havuc:{ad:'Havuç',tohum:11,sat:9,sa:1/3},misir:{ad:'Mısır',tohum:15,sat:12,sa:.5},aycicek:{ad:'Ayçiçeği',tohum:18,sat:14,sa:2/3},domates:{ad:'Domates',tohum:22,sat:17,sa:5/6},lahana:{ad:'Lahana',tohum:28,sat:21,sa:1.25},cilek:{ad:'Çilek',tohum:37,sat:27,sa:2},kabak:{ad:'Kabak',tohum:47,sat:34,sa:3},karpuz:{ad:'Karpuz',tohum:58,sat:42,sa:4},ejder:{ad:'Ejder',tohum:78,sat:56,sa:8}};
 /* süreler 28 Aralık'ta kısaldı, fiyatlar ona göre indi. ESF: eski [tohum, satış, süre]. İşlenmiş ürünün işçilik payı ve eski çiftliklere verilen fark buradan hesaplanır */
 const ESF={bugday:[2,6,1.5],havuc:[5,13,3],misir:[12,23,6],aycicek:[18,28,7.5],domates:[25,31,9],lahana:[32,36,12],cilek:[45,54,15],kabak:[80,78,24],karpuz:[140,130,36],ejder:[250,220,54]},ESFI={},eskF=k=>ESFI[k]??ESF[k]?.[1]??item(k)?.sat??0;
@@ -2732,7 +2732,9 @@ const YENI=[
   ['ejder','Gübreyi tarlada kullan',`Büyüyen ekine dokun ve gübrele: kalan süre yüzde ${GUBRE.kisa*100} kısalır, ${GUBRE.fazla} fazla ürün alırsın. En çok ejder ve karpuz gibi uzun sürenlerde işe yarar.`]]},
  {n:13,g:'28 Aralık, akşamüstü',l:[
   ['at','Atını dinlendir','Ata dokun ya da gişeye bak, Dinlendir düğmesine bas. Dinlenen at sen bitirene kadar işe gitmez, gücünü yarışa toplar.'],
-  ['kupa','En iyi atın yarışa kalır',`Atları toplu işe gönderirken en iyi atının ${KYE} enerjisi artık Köy Kupası için saklanır. Eskiden düğme onu da yorana kadar çalıştırıyordu.`]]}];
+  ['kupa','En iyi atın yarışa kalır',`Atları toplu işe gönderirken en iyi atının ${KYE} enerjisi artık Köy Kupası için saklanır. Eskiden düğme onu da yorana kadar çalıştırıyordu.`]]},
+ {n:14,g:'28 Aralık, saat 15.30',l:[
+  ['inek','Besi çubuğu yavaş yavaş doluyor','Et sığırının ve boğanın üstündeki çubuk 6 öğündür, her öğün 12 saat sürer. Eskiden öğün bitmeden hiç kıpırdamıyordu, artık sürmekte olan öğünün ne kadarının geçtiğini de görüyorsun.']]}];
 const yenK=v=>`<div class="kart"><h3>${v.g}</h3>${v.l.map(([i,b,t])=>`<div class="bilgi" style="margin-top:10px">${ic(i)}<span>${b}</span></div><p style="margin-top:4px">${typeof t==='function'?t():t}</p>`).join('')}</div>`;
 function yenAc(l){put($('yent'),[...l].reverse().map(yenK).join('')+'<button class="btn wide">Anladım</button>');$('yent').querySelector('.btn.wide').onclick=()=>{yenTamam();$('dYen').close()};$('dYen').showModal();$('dYen').scrollTop=0;$('yent').scrollTop=0}
 /* okundu sayılması için Anladım ya da Kapat'a basılması gerekir; başka bir şey kapatırsa birkaç saniye sonra yine açılır */
@@ -2924,9 +2926,9 @@ function sadeTik(){if(!S.yer)return;const L=S.acl&&typeof S.acl==='object'?S.acl
  const g=(e,h)=>{if(e&&e.hidden!==h)e.hidden=h};g($('oCam'),!L.kgr);g(document.querySelector('#nav [data-v=bahce]'),!L.bahce);g(document.querySelector('#nav [data-v=at]'),!L.at);if(c&&view==='tarla')tTabs()}
 /* tarla ilk kez büyüyünce dededen mektup */
 function mekAc(){S.mkt=1;S.toh.bugday=(S.toh.bugday||0)+SIRA;put($('mkt'),`<div class="mkd"><svg viewBox="-72 -2 144 144" aria-hidden="true"><use href="#dede"/></svg><h3>Tarlan artık ${S.open} toprak!</h3></div><div class="mkk"><p>Evladım,</p><p>Ben bu tarlayı otuz altı toprakla bıraktım. Demek ilk günden büyüttün. Toprak kendine bakanı tanır, sen de onu tanıyacaksın.</p><p>Zarfın içine biraz tohum koydum, yeni yere ekersin.</p><b>Deden ${esc(dedeAd())}</b></div><p class="doy">Mektuptan ${SIRA} buğday tohumu çıktı.</p><button class="btn wide" id="mktk">Tarlama dön</button>`);snd('zafer');setTimeout(()=>{if(!$('dMek').open)$('dMek').showModal()},350);$('mktk').onclick=()=>$('dMek').close()}
-/* ahırda yazı yok, yalnız ince çubuk: besi sığırında yediği öğünler, yavruda büyüme, sütlüde ve koyunda sıradaki ürün. Ayrıntı hayvana dokununca */
+/* ahırda yazı yok, yalnız ince çubuk: besi sığırında yediği öğünler (sürmekte olan öğün açık sarı, yavaş yavaş dolar), yavruda büyüme, sütlüde ve koyunda sıradaki ürün. Ayrıntı hayvana dokununca */
 const hCub=(ic)=>`<rect x="-24" y="-7" width="48" height="9" rx="4.500" fill="#4d2a14" opacity=".78"/>${ic}`,hDol=(p,r)=>hCub(`<rect x="-22" y="-5" width="${Math.max(5,44*Math.min(1,Math.max(0,p))).toFixed(0)}" height="5" rx="2.500" fill="${r}"/>`);
-const hEtk=(a,s)=>{if(s==='buzagi')return hDol((now()-a.b)/1000/a.bd,'#8fd86a');if(sigir(a.k)&&besi(a))return s==='satilik'?'':hCub(Array.from({length:OGUN},(_,i)=>`<rect x="${(-22+i*44/OGUN).toFixed(1)}" y="-5" width="${(44/OGUN-1.4).toFixed(1)}" height="5" rx="1.600" fill="${i<(a.n||0)?'#ffc927':'#8a6242'}"/>`).join(''));if(s!=='bekle'||horoz(a)||a.k==='tavuk'||!a.t)return'';if(a.k==='koyun'&&!a.alt){const m=koySut(a)&&!a.sm,g=(now()-a.t)/1000/a.d;return hDol(m?g*2:g,m?'#fff':'#8fd0f2')}return hDol((now()-a.t)/1000/a.d,'#8fd0f2')};
+const hEtk=(a,s)=>{if(s==='buzagi')return hDol((now()-a.b)/1000/a.bd,'#8fd86a');if(sigir(a.k)&&besi(a))return s==='satilik'?'':hCub(Array.from({length:OGUN},(_,i)=>`<rect x="${(-22+i*44/OGUN).toFixed(1)}" y="-5" width="${(44/OGUN-1.4).toFixed(1)}" height="5" rx="1.600" fill="${i<(a.n||0)?'#ffc927':'#8a6242'}"/>`).join('')+(w=>w>=.5&&(a.n||0)<OGUN?`<rect x="${(-22+(a.n||0)*44/OGUN).toFixed(1)}" y="-5" width="${w.toFixed(1)}" height="5" rx="${Math.min(1.6,w/2).toFixed(1)}" fill="#ffe08a"/>`:'')(s==='bekle'&&a.t?Math.round(Math.min(1,Math.max(0,(now()-a.t)/1000/a.d))*(44/OGUN-1.4)*2)/2:0));if(s!=='bekle'||horoz(a)||a.k==='tavuk'||!a.t)return'';if(a.k==='koyun'&&!a.alt){const m=koySut(a)&&!a.sm,g=(now()-a.t)/1000/a.d;return hDol(m?g*2:g,m?'#fff':'#8fd0f2')}return hDol((now()-a.t)/1000/a.d,'#8fd0f2')};
 /* alt yazı: ahırda sıradaki ürün, atlarda akşam yarışı */
 const siradaki=l=>{const b=l.filter(a=>aState(a)==='bekle'&&!besi(a)&&!horoz(a));return b.length?Math.min(...b.map(a=>a.d-(now()-a.t)/1000)):0};
 setInterval(()=>{if(on&&!document.hidden)sadeTik()},1500);
