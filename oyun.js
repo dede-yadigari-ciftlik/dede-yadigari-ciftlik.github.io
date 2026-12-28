@@ -2780,7 +2780,9 @@ function hizHab(){if(!S.hzf||!S.hasat&&!S.an.some(a=>a.k!=='tavuk')){delete S.hz
 /* gebelik 2 günden 1 güne indi: o sırada gebe olanların süresinden de bir gün düşer. Bayrak fresh() içine yazılmaz, yoksa eski kayıtlar atlanır */
 function gebKisa(){if(S.gbk===1)return;S.gbk=1;let c=0;for(const a of S.an)if(a.g>now()&&!altinMi(a)){a.g=Math.max(now(),a.g-sure(24)*1000);c=1}if(c){save();push()}}
 /* seviye hesabı yavaşladı (mutfak ürünü 2 puan, 4 geliştirme 1 seviye), herkesin seviyesi bir kez yeniden hesaplandı. S.els: önceki seviye */
-function dengeGec(){urKisa();hizHab();yenHab();S.svx=1;if(S.svy!==1){S.svy=1;S.els=S.elv||0;S.elv=seviye();save();push()}}
+/* eski kuralla açılıp güncellemeden hemen önce kazanılan tek dava (108 topraktan gelen çiftlik) geri alınır: ekinler ambara, 80.000 altın kasaya. Bir kez, kâr sayılmaz */
+function kdGeri(){if(S.eop!==108||S.kdi)return;S.kdi=1;if(S.kt!==2)return save();kr.q=kr.q.filter(j=>!(j.i>=TA&&j.i<TB));let n=0;for(let i=TA;i<TB;i++){const p=S.plots[i];if(p){add(p.k,verK(p));n++}S.plots[i]=null;if(S.yg)delete S.yg[i]}S.kt=0;S.dava=null;S.coin+=80000;bil(`Avukat kuralı değiştiği için eski davan geçersiz sayıldı. Kardeşinin tarlası geri döndü, 80.000 altının kasana kondu${n?', ekinlerin ambarında':''}. Yeni avukatlarla yeniden dava açabilirsin.`,2);mounted='';if(view==='tarla')layout();draw();save();push()}
+function dengeGec(){kdGeri();urKisa();hizHab();yenHab();S.svx=1;if(S.svy!==1){S.svy=1;S.els=S.elv||0;S.elv=seviye();save();push()}}
 const ilkA=()=>S.ilk<ILK.length?ILK[S.ilk]:null;
 function hedef(){const a=ilkA();if(a)return{t:a[0],n:Math.min(a[2],Math.floor(a[1]())),k:a[2],ic:a[3],o:a[4],i:1,r:['sepet','yumurta','para','inek','koyun','pano','sut','sepet','para','para'][S.ilk],f:()=>{const y=['tarla','kumes','pazar','hed','pazar','pano','ahir','tarla','pazar','pazar'][S.ilk];y==='hed'?hedAc():y==='pano'?panoAc():go(y)}};
  const h=hikB();if(!h)return null;if(h.s)return{t:`${h.k}: ${h.s[2]}`,n:hikN(h),k:h.s[1],kim:h.k,f:()=>tabAc('hikaye')};
