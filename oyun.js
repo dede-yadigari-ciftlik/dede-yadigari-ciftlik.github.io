@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),now=()=>NT??Date.now()+(window.__kay||0),i
 /* ===== AYARLAR: oyunun bütün sayıları burada, herkes için aynıdır =====
    tohum = tohum fiyatı, sat = tek ürünün fiyatı (her hasat 4 ürün), sa = büyüme süresi (saat) */
 /* yenilikler raporunun son numarası (zz_hedef.js, YENI): her yayında bir artar */
-const YNO=18;
+const YNO=19;
 const HASAT=4,CROP={bugday:{ad:'Buğday',tohum:4,sat:6,sa:1/6},havuc:{ad:'Havuç',tohum:11,sat:9,sa:1/3},misir:{ad:'Mısır',tohum:15,sat:12,sa:.5},aycicek:{ad:'Ayçiçeği',tohum:18,sat:14,sa:2/3},domates:{ad:'Domates',tohum:22,sat:17,sa:5/6},lahana:{ad:'Lahana',tohum:28,sat:21,sa:1.25},cilek:{ad:'Çilek',tohum:37,sat:27,sa:2},kabak:{ad:'Kabak',tohum:47,sat:34,sa:3},karpuz:{ad:'Karpuz',tohum:58,sat:42,sa:4},ejder:{ad:'Ejder',tohum:78,sat:56,sa:8}};
 /* süreler 28 Aralık'ta kısaldı, fiyatlar ona göre indi. ESF: eski [tohum, satış, süre]. İşlenmiş ürünün işçilik payı ve eski çiftliklere verilen fark buradan hesaplanır */
 const ESF={bugday:[2,6,1.5],havuc:[5,13,3],misir:[12,23,6],aycicek:[18,28,7.5],domates:[25,31,9],lahana:[32,36,12],cilek:[45,54,15],kabak:[80,78,24],karpuz:[140,130,36],ejder:[250,220,54]},ESFI={},eskF=k=>ESFI[k]??ESF[k]?.[1]??item(k)?.sat??0;
@@ -21,7 +21,7 @@ const SIGIR=8,SIGA=4,BUZAGI=48; // en çok sığır; büyüme (saat)
 // her hayvanın kendi yeri: yemlik ve suluk kaç öğün alır, içerisi kaç birim
 const ODA={inek:{ad:'Süt ahırı',ye:'yem',yem:30,su:30,w:11.4,d:9.4,duvar:['#c98753','#a96b3d'],renk:'#b9813a'},besi:{ad:'Besi ahırı',ye:'yem',yem:30,su:30,w:11.4,d:9.4,duvar:['#c98753','#a96b3d'],renk:'#7f8b52'},koyun:{ad:'Koyun ağılı',ye:'saman',yem:8,su:8,w:6.8,d:5.8,duvar:['#d9cfbd','#b8ac95'],renk:'#e9c65a'},kumes:{ad:'Kümes',ye:'bugday',yem:18,su:18,w:6.4,d:5.4,duvar:['#f2cc74','#cf9f45'],renk:'#f2b92b'}},yeri=k=>k==='tavuk'?'kumes':k==='koyun'?'koyun':ANI[k].tur==='et'?'besi':'inek';
 const GUBRE={al:12,kisa:.3,fazla:2}; // kalan süreyi yüzde 30 kısaltır, hasada 2 ürün ekler; her inek öğünü 1 gübre verir
-const TA=144,SIRA=12,TOP=576,TB=288,TC=432,LAND=[400,1500,4500,11000,20000,27000,35000,45000,57000],TOPT=1200,TOPB=600,TOPD=400,TOPY=100,YAB=2.2,KARDES={deger:190000,fazla:280000,avukat:80000,sa:48,sans:.5};
+const TA=144,SIRA=12,TOP=576,TB=288,TC=432,LAND=[400,1500,4500,11000,20000,27000,35000,45000,57000],TOPT=1200,TOPB=600,TOPD=400,TOPY=100,YAB=2.2,KARDES={deger:190000,fazla:280000,sa:2},/* f: ücret, s: kazanma ihtimali. Pahalı avukatın kazandığı dava başına maliyeti daha düşüktür, satın alma hep en pahalı ama kesin yoldur */AVU=[{ad:'Stajyer Mert',f:10000,s:.05,m:'Daha ilk davası, ama çok hevesli.',kr:{c:0,t:1,s:2,r:3,u:1,p:3,h:0,b:0,g:0}},{ad:'Avukat Sevda',f:20000,s:.12,m:'Kasabadan gelir, dosyayı baştan sona okur.',kr:{c:1,t:1,s:3,r:4,u:2,p:1,h:0,g:0}},{ad:'Avukat Nermin',f:40000,s:.3,m:'Yıllardır tarla davalarına bakar.',kr:{c:1,t:2,s:1,r:5,u:5,p:3,h:0,g:0}},{ad:'Avukat Rıfat Bey',f:80000,s:.6,m:'Şehrin en ünlüsü. Kardeşin adını duyunca yutkundu.',kr:{c:0,t:1,s:9,r:0,u:4,p:3,h:0,b:1,g:0}}];
 const KARGO={tohum:[15,10],yem:[15,10],hayvan:[80,60],makine:[250,180]}; // ücret, dakika
 const VERGI=5,KRIZ=20,TEZ=40000;
 
@@ -189,7 +189,9 @@ function grow(){gebKisa();/* yeni gebelikten önce: yoksa az önce gebe kalan da
   else if(!gebDin(a)&&gebYer(a)&&(altinMi(a)||gebEs(gebT(a)).length)){const s=sure(altinMi(a)?48:GEB[gebT(a)].sure);a.g=now()+s*1000;c=true;let ata='';if(sigir(a.k)&&a.k!=='altin'){const l=gebEs('inek'),b=l[rnd(l.length)];a.es={k:b.k,m:+soyK(b).toFixed(3),...(b.kn?{kn:b.kn}:{}),ad:b.ad||tanim(b),n:b.sy?.n||0};ata=` Babası ${a.es.ad}.`}bil(`${a.ad||(sigir(a.k)?ANI[a.k].ad:'Koyunun')} gebe kaldı.${ata} ${time(s)} sonra doğuracak.`,1)}}
  for(const y of[...S.kul||[]])if(now()>=y.t+y.d*1000){S.kul.splice(S.kul.indexOf(y),1);S.an.push({k:'tavuk',c:Math.random()<.25?'e':'d',t:0,s:y.s||1+rnd(2e9),b:y.t+y.d*1000,bd:sure(30)});c=true;say('dogum');snd('iyi');bil('Yumurta çatladı, bir civciv çıktı! Kümeste cik cik sesleri var.',2)}
  for(const g of S.kargo)if(!g.ok&&now()>=g.at){g.ok=1;c=true;snd('kapi');bil(view==='tarla'?'Kargon geldi. Kutuya dokun ve aç.':'Kargon geldi. Kutu evinin önünde seni bekliyor.',2)}
- if(S.kt===1&&S.dava&&now()>=S.dava.at){const w=S.dava.w;S.kt=w?2:0;S.dava=null;c=true;if(w){snd('zafer');bil('Davayı kazandın! Kardeşinin tarlası artık senin.',2)}else{S.kayip=1;bil('Davayı kaybettin. Yeniden dava açabilir ya da tarlayı satın alabilirsin.',2)}}
+ /* dava 48 saatten 2 saate indi: süren eski davanın kararı da öne çekilir */
+ if(S.dava&&S.dava.a===undefined){S.dava.a=-1;S.dava.at-=46*36e5;c=true}
+ if(S.kt===1&&S.dava&&now()>=S.dava.at){const w=S.dava.w;S.kt=w?2:0;S.dava=null;c=true;if(w){snd('zafer');bil('Davayı kazandın! Kardeşinin tarlası artık senin.',2)}else{S.kayip=1;bil('Davayı kaybettin. Başka bir avukatla yeniden dava açabilir ya da tarlayı satın alabilirsin.',2)}}
  if(c)draw()}
 /* kendi tezgâhın sen yokken de satar */
 function market(){denge();let x=0;const ks=Object.keys(S.tez).filter(k=>S.tez[k]>0);if(!ks.length){S.tt=now();return}const tz=tzS();let st=Math.floor((now()-S.tt)/tz);if(st<1)return;S.tt+=st*tz;st=Math.min(st,4000);const t={};let got=0,lastK;
@@ -756,8 +758,8 @@ function stallUI(){if(!cur||!$('dTez').open)return;let h='';const inv=Object.ent
 /* kardeş */
 function kardesUI(){if(!$('dKar').open)return;$('kdv').innerHTML=bust(V.kardes);if(S.kt===2)return $('dKar').close();
  $('kdp').textContent=S.kt===1?'Demek beni mahkemeye verdin. Hâkim karar versin bakalım!':S.kayip?'Mahkeme bana hak verdi. Tarlayı istiyorsan parasını say.':S.bar?'Madem barıştık, sana yarı fiyatına veririm.':'Dedem bu tarlayı bana bıraktı. Öyle kolay vermem!';
- put($('kd'),S.kt===1?`<div class="kart"><h3>Dava sürüyor</h3><p>Karara ${time((S.dava.at-now())/1000)} var.</p><button class="btn" data-act="oder" id="koder" ${S.coin<kFaz()?'disabled':''}>Bekleme, ${num(kFaz())} altına satın al</button></div>`
-  :`<div class="kart"><h3>Fazlasını öde, satın al</h3><p>144 toprak, değeri ${num(KARDES.deger)} altın. Kardeşin ${num(kFaz())} altın istiyor. Tarla hemen senin olur.</p><button class="btn" data-act="oder" id="koder" ${S.coin<kFaz()?'disabled':''}>${num(kFaz())} altın öde</button></div><div class="kart"><h3>Dava aç</h3><p>Avukat ${num(KARDES.avukat)} altın tutar, dava 2 gün sürer. Kazanma ihtimalin yarı yarıya. Kaybedersen avukat parası gider.</p><button class="btn alt" data-act="dava" id="kdava" ${S.coin<KARDES.avukat?'disabled':''}>Dava aç: ${num(KARDES.avukat)} altın</button></div>`)}
+ put($('kd'),S.kt===1?`<div class="kart"><h3>Dava sürüyor</h3><p>${(v=>v?`${v.ad} savunuyor, kazanma ihtimalin yüzde ${Math.round(v.s*100)}. `:'')(AVU[S.dava.a])}Karara ${time((S.dava.at-now())/1000)} var.</p><button class="btn" data-act="oder" id="koder" ${S.coin<kFaz()?'disabled':''}>Bekleme, ${num(kFaz())} altına satın al</button></div>`
+  :`<div class="kart"><h3>Fazlasını öde, satın al</h3><p>144 toprak, değeri ${num(KARDES.deger)} altın. Kardeşin ${num(kFaz())} altın istiyor. Tarla hemen senin olur.</p><button class="btn" data-act="oder" id="koder" ${S.coin<kFaz()?'disabled':''}>${num(kFaz())} altın öde</button></div><div class="kart"><h3>Avukat tut, dava aç</h3><p>Dava ${KARDES.sa} saat sürer. Kazanırsan tarla senin olur, kaybedersen avukatın parası gider.</p>${AVU.map((v,i)=>`<div class="avu"><svg class="yz" viewBox="-26 -104 52 52" aria-hidden="true">${kisi(v.kr)}</svg><b>${v.ad}<small>${v.m}</small></b><span class="avs">Kazanma: yüzde ${Math.round(v.s*100)}<span class="mbar"><i style="width:${v.s*100}%;background:#3f9b35"></i></span></span><button class="btn" data-act="dava" data-a="${i}" id="kdava${i}" ${S.coin<v.f?'disabled':''} aria-label="${v.ad} ile dava aç, ${num(v.f)} altın">${ic('para')}${num(v.f)}</button></div>`).join('')}</div>`)}
 const kardes=()=>{if(!$('dKar').open)$('dKar').showModal();draw(true)};
 
 /* ===== tablet ===== */
@@ -907,7 +909,7 @@ $('tz').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const{ac
  if(act==='sat')plus(sell(k,n));if(act==='sall')plus(Object.keys(S.inv).filter(k=>k!=='bugday'&&alirMi(k)).reduce((s,k)=>s+sell(k,1e9),0));
  if(act==='koy'){const m=Math.min(n,S.inv[k]||0);if(m<1)return;if(!Object.values(S.tez).some(n=>n>0))S.tt=now();tasi(S.pi,S.pt,k,m);const h=hdAl('inv',k,m);S.tez[k]=(S.tez[k]||0)+m;S.inv[k]-=m;hdKoy('tez',k,h);delete QS['koy'+k];snd('koy')}
  if(act==='ger'){tasi(S.pt,S.pi,k,S.tez[k]);const h=hdAl('tez',k,S.tez[k]);add(k,S.tez[k]);S.tez[k]=0;hdKoy('inv',k,h);snd('koy')}draw()};
-$('kd').onclick=e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(a==='oder'&&S.coin>=kFaz()){spend(kFaz(),1);S.kt=2;S.dava=null;snd('zafer');toast('Anlaştınız. 144 yeni toprağın oldu. Kardeşinin tarlası artık senin.');draw()}if(a==='dava'&&S.kt===0&&S.coin>=KARDES.avukat){spend(KARDES.avukat,1);S.kt=1;S.dava={at:now()+KARDES.sa*36e5,w:Math.random()<KARDES.sans};snd('kagit');toast('Dava açıldı. Karar 2 gün sonra.');draw()}};
+$('kd').onclick=e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(a==='oder'&&S.coin>=kFaz()){spend(kFaz(),1);S.kt=2;S.dava=null;snd('zafer');toast('Anlaştınız. 144 yeni toprağın oldu. Kardeşinin tarlası artık senin.');draw()}const n_=+e.target.closest('[data-a]')?.dataset.a,v_=AVU[n_];if(a==='dava'&&S.kt===0&&v_&&S.coin>=v_.f){spend(v_.f,1);S.kt=1;S.dava={at:now()+KARDES.sa*36e5,w:Math.random()<v_.s,a:n_};snd('kagit');toast(`${v_.ad} davayı aldı. Karar ${KARDES.sa} saat sonra.`);draw();push()}};
 $('tbg').onclick=()=>tabAc(tabV==='paylas'?'sosyal':'ana');
 $('tb').onclick=e=>{const b=e.target.closest('[data-act]');if(!b)return;const{act,k,c,w}=b.dataset,n=+b.dataset.n;
  if(act==='git'){snd('tik');return k==='lig'?($('dTab').close(),ac_('dLig')):k==='pano'?($('dTab').close(),panoAc()):k==='cark'?($('dTab').close(),crkAc()):tabAc(k)}
@@ -2755,7 +2757,9 @@ const YENI=[
   ['tarla','Traktör Hasan\'ı dinliyor','Hasan çalışırken traktör de ona verdiğin ekim sırasına uyar. Önce buğday dediysen, topladığın toprağa buğday eker. Eskiden Hasan yetişemeden aynı ürünü yeniden ekiyordu. Hasan yoksa ya da sıra seçmediysen eskisi gibi çalışır.']]},
  {n:18,g:'28 Aralık, akşam (dördüncü güncelleme)',l:[
   ['kupa','Seviyeler yeniden hesaplandı','Seviye çok hızlı atlanıyordu. Artık mutfakta yapılan ürün daha az puan verir, 4 geliştirme 1 seviye eder. Bu yüzden hızlı yükselenlerin seviyesi düştü. Paran, malın ve altın hayvanlarının verdiği altın değişmedi, yalnız günlük görev ödülleri seviyene göre biraz azalır. Yeniden çıktığın her seviye için yine elmas alırsın.'],
-  ['pano','Yardımcılar seviyeyle geliyor',`Hasan baştan beri var. Fadime ${ISV.ahir}., Yusuf ${ISV.bahce}., Kemal ${ISV.at}. seviyede çalışmaya gelir. Şu an çalışan, parasını ödediğin günü bitirir.`]]}];
+  ['pano','Yardımcılar seviyeyle geliyor',`Hasan baştan beri var. Fadime ${ISV.ahir}., Yusuf ${ISV.bahce}., Kemal ${ISV.at}. seviyede çalışmaya gelir. Şu an çalışan, parasını ödediğin günü bitirir.`]]},
+ {n:19,g:'28 Aralık, gece',l:[
+  ['tarla','Kardeşinle davaya avukat seç',`Kardeşinin tarlası için artık dört avukattan birini tutuyorsun: ${AVU.map(v=>num(v.f)).join(', ')} altın. Ücret arttıkça kazanma ihtimali de artar, yüzde ${Math.round(AVU[0].s*100)} ile yüzde ${Math.round(AVU[3].s*100)} arası. Dava 2 gün yerine ${KARDES.sa} saat sürüyor, süren davanın kararı da öne çekildi.`]]}];
 const yenK=v=>`<div class="kart"><h3>${v.g}</h3>${v.l.map(([i,b,t])=>`<div class="bilgi" style="margin-top:10px">${ic(i)}<span>${b}</span></div><p style="margin-top:4px">${typeof t==='function'?t():t}</p>`).join('')}</div>`;
 function yenAc(l){put($('yent'),[...l].reverse().map(yenK).join('')+'<button class="btn wide">Anladım</button>');$('yent').querySelector('.btn.wide').onclick=()=>{yenTamam();$('dYen').close()};$('dYen').showModal();$('dYen').scrollTop=0;$('yent').scrollTop=0}
 /* okundu sayılması için Anladım ya da Kapat'a basılması gerekir; başka bir şey kapatırsa birkaç saniye sonra yine açılır */
