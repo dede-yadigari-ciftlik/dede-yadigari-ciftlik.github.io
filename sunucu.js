@@ -3,6 +3,8 @@
 let ku=null;/* oturum */const say=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
 const hata=()=>Object.assign(new Error('unavailable'),{code:'unavailable'});
 window.ONSITE=1;
+/* arkadaş daveti: linkteki kod saklanır, yeni çiftlik kurulunca oyun okur */
+{const m=/[?&]d=([0-9a-f]{8})(?![0-9a-f])/.exec(location.search);if(m){say('dede-davet',m[1]);history.replaceState(null,'','./')}if(say('dede-davet'))$('gdv').hidden=false}
 const sb=A.url&&A.key?supabase.createClient(A.url,A.key,{auth:{flowType:'pkce',storageKey:'dede-oturum'}}):null;
 /* saat */
 async function saatKur(){const a=Date.now();try{const{data,error}=await Promise.race([sb.rpc('saat'),bekle(4000).then(()=>({error:1}))]);if(error)throw 0;const b=Date.now();window.__kay=Math.round(+data-(a+b)/2);say('dede-saat',window.__kay)}catch{window.__kay??=+say('dede-saat')||0}}
