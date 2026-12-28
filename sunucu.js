@@ -41,7 +41,7 @@ async function ac(){if(basla)return;basla=1;$('giris').hidden=true;if(sb){const 
 async function kur(){if(!sb)return ac();$('gg').hidden=!A.google;let s=null,c0=null;try{c0=JSON.parse(say('dede-oturum'))}catch{}const oturum=()=>sb.auth.getSession().then(r=>r.data?.session||null,()=>null),g0=oturum(),var0=c0?.user?.id&&say(KEY);
  s=var0?await Promise.race([g0,bekle(navigator.onLine?5000:700).then(()=>0)]):await g0;
  sb.auth.onAuthStateChange((o,x)=>{if(x?.user)ku=x.user;if(o==='SIGNED_OUT'&&basla&&!tsn)cks?location.replace('./'):setTimeout(tasindi)});
- const h=new URLSearchParams(location.search).get('error_description');if(h||location.search.includes('code='))history.replaceState(null,'','./');if(s){ku=s.user;setTimeout(yokla,3000);return ac()}
+ const h=new URLSearchParams(location.search).get('error_description');if(h||/[?&](code|s)=/.test(location.search))history.replaceState(null,'','./');if(s){ku=s.user;setTimeout(yokla,3000);return ac()}
  /* internet yokken oturum yenilenemez ama silinmez: çiftlik cihazdaki kayıtla açılır, bağlantı gelince sunucuya bağlanır */
  if(var0&&say('dede-oturum')){ku=c0.user;hazir=(async()=>{let x=s===0?await g0:null;while(!x){if(!say('dede-oturum')){tasindi();return new Promise(()=>{})}await bekle(4000);x=await oturum()}ku=x.user;yokla()})();return ac()}
  if(say('dede-tasindi')||say('dede-sahip')&&say(KEY))gecti();$('giris').hidden=false;if(h)mesaj('Google ile giriş tamamlanmadı. Yeniden deneyebilirsin.')}
@@ -78,9 +78,13 @@ let silE=0;$('hes').addEventListener('click',async e=>{const b=e.target.closest(
   cks=1;d('Siliniyor');const{error}=await sb.rpc('hesap_sil').then(r=>r,()=>({error:1}));if(error){cks=0;return d('Silinemedi, yeniden dene')}window.OYUNSIL=1;say(KEY,null);say('dede-anahtar',null);say('dede-yedek',null);say('dede-sahip',null);await sb.auth.signOut({scope:'local'}).catch(()=>{});location.replace('./')}});
 /* yeni sürüm: açık kalan oyun eski kodla sürmesin. Oyuncu dönünce ya da bir süre dokunmayınca kendisi yenilenir, oynuyorsa düğme çıkar */
 let ySon=0,yVar='',yDok=Date.now(),yBek=0;const yBu=(document.querySelector('script[src*="oyun.js?v="]')?.src.match(/v=(\w+)/)||[])[1],yAl=(()=>{try{return sessionStorage}catch{return null}})();
-async function yYenile(){if(yBek)return;yBek=1;try{yAl?.setItem('dede-surum',yVar)}catch{}try{window.OYUNKAYDET?.()}catch{}await bekle(1800);location.reload()}
+/* düz yenileme, sayfanın 10 dakikaya kadar saklanan eski kopyasını açabiliyor. Bu yüzden sürüm numarası adrese yazılır, sunucu yeni sayfayı vermeye başlamadan da yenilenmez */
+const yHazir=async()=>{try{const r=await fetch('./?s='+yVar+'-'+Date.now(),{cache:'no-store'});return r.ok&&(await r.text()).includes('oyun.js?v='+yVar)}catch{return false}};
+async function yYenile(){if(yBek)return;yBek=1;try{yAl?.setItem('dede-surum',yVar+' '+Date.now())}catch{}try{window.OYUNKAYDET?.()}catch{}await bekle(1800);location.replace('./?s='+yVar)}
+/* aynı sürüm için 1 dakika içinde ikinci kez yenilemez */
+const yYeni_=v=>{const[a,t]=(yAl?.getItem('dede-surum')||'').split(' ');return a!==v||Date.now()-(+t||0)>6e4};
 const ySerbest=()=>!document.querySelector('dialog[open]')&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'');
-async function yBak(don){if(!yBu||document.hidden)return;if(!yVar&&Date.now()-ySon>(don?15e3:12e4)){ySon=Date.now();try{const r=await fetch('sw.js?t='+ySon,{cache:'no-store'}),v=r.ok&&(await r.text()).match(/V='(\w+)'/)?.[1];if(v&&v!==yBu&&yAl?.getItem('dede-surum')!==v)yVar=v}catch{}}
+async function yBak(don){if(!yBu||document.hidden)return;if(!yVar&&Date.now()-ySon>(don?15e3:12e4)){ySon=Date.now();try{const r=await fetch('sw.js?t='+ySon,{cache:'no-store'}),v=r.ok&&(await r.text()).match(/V='(\w+)'/)?.[1];if(v&&v!==yBu&&yYeni_(v)){yVar=v;if(!await yHazir())yVar=''}}catch{}}
  if(!yVar)return;if(ySerbest()&&(don||Date.now()-yDok>4e4))return yYenile();if(!$('ysur')){const b=document.createElement('button');b.id='ysur';b.className='btn';b.textContent='Oyun yenilendi, dokun ve güncelle';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 74px);z-index:900;width:max-content;max-width:92vw';b.onclick=()=>{b.textContent='Kaydediliyor';yYenile()};document.body.append(b)}}
 document.addEventListener('pointerdown',()=>{yDok=Date.now()},true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)yBak(1)});setInterval(()=>yBak(0),2e4);
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
