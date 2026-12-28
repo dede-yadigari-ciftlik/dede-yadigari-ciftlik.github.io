@@ -1,4 +1,4 @@
-const V='fec070e41a',L=['./','oyun.js?v=fec070e41a','sunucu.js?v=fec070e41a','supabase.js?v=fec070e41a','mahalleler.json','uc1.json?v=4be4a36607','uc2.json?v=4be4a36607','baloo-latin.woff2','baloo-latin-ext.woff2','ikon-192.png','manifest.webmanifest'];
+const V='5addc72959',L=['./','oyun.js?v=5addc72959','sunucu.js?v=5addc72959','supabase.js?v=5addc72959','mahalleler.json','uc1.json?v=9fd0c293fe','uc2.json?v=9fd0c293fe','baloo-latin.woff2','baloo-latin-ext.woff2','ikon-192.png','manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(L)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
