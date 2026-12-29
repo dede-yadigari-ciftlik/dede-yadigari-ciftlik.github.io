@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),now=()=>NT??Date.now()+(window.__kay||0),i
 /* ===== AYARLAR: oyunun bütün sayıları burada, herkes için aynıdır =====
    tohum = tohum fiyatı, sat = tek ürünün fiyatı (her hasat 4 ürün), sa = büyüme süresi (saat) */
 /* yenilikler raporunun son numarası (zz_hedef.js, YENI): her yayında bir artar */
-const YNO=37;
+const YNO=38;
 const HASAT=4,CROP={bugday:{ad:'Buğday',tohum:4,sat:6,sa:1/6},havuc:{ad:'Havuç',tohum:11,sat:9,sa:1/3},misir:{ad:'Mısır',tohum:15,sat:12,sa:.5},aycicek:{ad:'Ayçiçeği',tohum:18,sat:14,sa:2/3},domates:{ad:'Domates',tohum:22,sat:17,sa:5/6},lahana:{ad:'Lahana',tohum:28,sat:21,sa:1.25},cilek:{ad:'Çilek',tohum:37,sat:27,sa:2},kabak:{ad:'Kabak',tohum:47,sat:34,sa:3},karpuz:{ad:'Karpuz',tohum:58,sat:42,sa:4},ejder:{ad:'Ejder',tohum:78,sat:56,sa:8}};
 /* süreler 28 Aralık'ta kısaldı, fiyatlar ona göre indi. ESF: eski [tohum, satış, süre]. İşlenmiş ürünün işçilik payı ve eski çiftliklere verilen fark buradan hesaplanır */
 const ESF={bugday:[2,6,1.5],havuc:[5,13,3],misir:[12,23,6],aycicek:[18,28,7.5],domates:[25,31,9],lahana:[32,36,12],cilek:[45,54,15],kabak:[80,78,24],karpuz:[140,130,36],ejder:[250,220,54]},ESFI={},eskF=k=>ESFI[k]??ESF[k]?.[1]??item(k)?.sat??0;
@@ -2896,7 +2896,9 @@ const YENI=[
   ['at','İlk şampiyon aranıyor',"Kupayı henüz kazanan yok, mermer at şampiyonunu bekliyor. Kupa her akşam 21.00'de koşulur. Atını kaydet, kazanırsan heykel altına döner."]]},
  {n:37,g:'29 Aralık (on ikinci güncelleme)',l:[
   ['hediye','Hayvanlarını süsle','İneğine, koyununa ya da atına dokun, Süsle düğmesine bas. İneklere çan, nazar boncuğu, alınlık, çiçek tacı ve kilim, koyunlara çan ve boncuk, atlara eyer, dizgin, göğüslük ve kurdele var. Dokununca almadan üstünde görürsün.'],
-  ['at','Her takı bir hayvana','Aldığın takı tek parçadır, seçtiğin hayvana takılır. Çıkarıp başkasına takabilirsin. Hayvanını satarsan takısı sende kalır. Yalnız süstür, kazancı ve yarışı değiştirmez.']]}];
+  ['at','Her takı bir hayvana','Aldığın takı tek parçadır, seçtiğin hayvana takılır. Çıkarıp başkasına takabilirsin. Hayvanını satarsan takısı sende kalır. Yalnız süstür, kazancı ve yarışı değiştirmez.']]},
+ {n:38,g:'29 Aralık (on üçüncü güncelleme)',l:[
+  ['hediye','Takılar pahalandı',()=>`Hayvan takılarının fiyatı iki katına çıktı. Çan ${num(TAK[0][4])}, kilim ${num(TAK[4][4])}, ağa eyeri ${num(TAK[11][4])} altın oldu. Alanınki kendinde kalır.`]]}];
 const yenK=v=>`<div class="kart"><h3>${v.g}</h3>${v.l.map(([i,b,t])=>`<div class="bilgi" style="margin-top:10px">${ic(i)}<span>${b}</span></div><p style="margin-top:4px">${typeof t==='function'?t():t}</p>`).join('')}</div>`;
 function yenAc(l){put($('yent'),[...l].reverse().map(yenK).join('')+'<button class="btn wide">Anladım</button>');$('yent').querySelector('.btn.wide').onclick=()=>{yenTamam();$('dYen').close()};$('dYen').showModal();$('dYen').scrollTop=0;$('yent').scrollTop=0}
 /* okundu sayılması için Anladım ya da Kapat'a basılması gerekir; başka bir şey kapatırsa birkaç saniye sonra yine açılır */
@@ -3451,9 +3453,9 @@ $('atc').addEventListener('click',e=>{if(e.target.closest('[data-c]')?.dataset.c
 /* ===== HAYVAN TAKILARI ===== yalnız süstür. Alınan her takı tek parçadır, bir hayvana takılır; çıkarılınca kutuya döner.
    S.tkv: {takı no: kaç tane alındı}. Hayvandaki tk: takılı olanların bit toplamı. Boşta kalan = alınan - takılı; hayvan satılınca takısı kendiliğinden boşa çıkar.
    Sıra değişmez, yenisi sona eklenir. [tür, ad, resim, yer, fiyat]. Resimler uc/taku.py ile, uc6.json içinde */
-const TAK=[['inek','Çan','can','b',3e3],['inek','Nazar boncuğu','boncuk','b',6e3],['inek','Alınlık','alin','k',1e4],['inek','Çiçek tacı','cicek','k',12e3],['inek','Kilim','kilim','s',4e4],['inek','Altın çan','acan','b',15e4],
- ['koyun','Çan','can','b',2e3],['koyun','Nazar boncuğu','boncuk','b',3e3],
- ['at','Eyer','eyer1','s',8e3],['at','Kilimli eyer','eyer2','s',6e4],['at','Gümüş işlemeli eyer','eyer3','s',25e4],['at','Ağa eyeri','eyer4','s',75e4],['at','Dizgin','diz1','k',5e3],['at','Boncuklu dizgin','diz2','k',25e3],['at','Püsküllü dizgin','diz3','k',6e4],['at','Boncuklu göğüslük','gog1','g',3e4],['at','Altın göğüslük','gog2','g',1e5],['at','Yele kurdelesi','kur','y',15e3]],
+const TAK=[['inek','Çan','can','b',6000],['inek','Nazar boncuğu','boncuk','b',12000],['inek','Alınlık','alin','k',20000],['inek','Çiçek tacı','cicek','k',24000],['inek','Kilim','kilim','s',80000],['inek','Altın çan','acan','b',300000],
+ ['koyun','Çan','can','b',4000],['koyun','Nazar boncuğu','boncuk','b',6000],
+ ['at','Eyer','eyer1','s',16000],['at','Kilimli eyer','eyer2','s',120000],['at','Gümüş işlemeli eyer','eyer3','s',500000],['at','Ağa eyeri','eyer4','s',1500000],['at','Dizgin','diz1','k',10000],['at','Boncuklu dizgin','diz2','k',50000],['at','Püsküllü dizgin','diz3','k',120000],['at','Boncuklu göğüslük','gog1','g',60000],['at','Altın göğüslük','gog2','g',200000],['at','Yele kurdelesi','kur','y',30000]],
  TAKS=[4,8,9,10,11,15,16,17,0,1,2,3,5,6,7,12,13,14];
 const takT=a=>a.k===undefined||a.k==='at'?'at':a.k==='koyun'?'koyun':sigir(a.k)?'inek':'',takOl=a=>!!takT(a)&&(takT(a)==='at'?!atTay(a)&&!a.t:!altinMi(a)&&!buzagi(a)&&!a.yv);
 /* gelen veriden: yalnız o türün takıları, her yere bir tane */
