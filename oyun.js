@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),now=()=>NT??Date.now()+(window.__kay||0),i
 /* ===== AYARLAR: oyunun bütün sayıları burada, herkes için aynıdır =====
    tohum = tohum fiyatı, sat = tek ürünün fiyatı (her hasat 4 ürün), sa = büyüme süresi (saat) */
 /* yenilikler raporunun son numarası (zz_hedef.js, YENI): her yayında bir artar */
-const YNO=34;
+const YNO=35;
 const HASAT=4,CROP={bugday:{ad:'Buğday',tohum:4,sat:6,sa:1/6},havuc:{ad:'Havuç',tohum:11,sat:9,sa:1/3},misir:{ad:'Mısır',tohum:15,sat:12,sa:.5},aycicek:{ad:'Ayçiçeği',tohum:18,sat:14,sa:2/3},domates:{ad:'Domates',tohum:22,sat:17,sa:5/6},lahana:{ad:'Lahana',tohum:28,sat:21,sa:1.25},cilek:{ad:'Çilek',tohum:37,sat:27,sa:2},kabak:{ad:'Kabak',tohum:47,sat:34,sa:3},karpuz:{ad:'Karpuz',tohum:58,sat:42,sa:4},ejder:{ad:'Ejder',tohum:78,sat:56,sa:8}};
 /* süreler 28 Aralık'ta kısaldı, fiyatlar ona göre indi. ESF: eski [tohum, satış, süre]. İşlenmiş ürünün işçilik payı ve eski çiftliklere verilen fark buradan hesaplanır */
 const ESF={bugday:[2,6,1.5],havuc:[5,13,3],misir:[12,23,6],aycicek:[18,28,7.5],domates:[25,31,9],lahana:[32,36,12],cilek:[45,54,15],kabak:[80,78,24],karpuz:[140,130,36],ejder:[250,220,54]},ESFI={},eskF=k=>ESFI[k]??ESF[k]?.[1]??item(k)?.sat??0;
@@ -1521,7 +1521,7 @@ const atDeg=a=>pr(Math.round((1200+78000*(atPu(a)/100)**3.2+ATI[atIr(a)].pr)*(a.
 /* özellikler genelde düşük olur; nadiren efsane çıkar */
 const kis=v=>Math.max(3,Math.min(100,Math.round(v))),atOz=(r,ana,ir=0)=>{const o=ATI[ir].o,d=i=>8+34*r()**1.3+o[i],p=i=>ana?ana.reduce((s,a)=>s+a.h[i],0)/ana.length*.5+d(i)*.6:d(i),z=r();return[0,1,2].map(i=>{const b=p(i);return kis(z<AT.sans?Math.max(b,76+22*r()):z<.16?b+14+16*r():b)})};
 /* bazı günler pazara fazladan bir cins at gelir: gün numarası → ırk */
-const ATEK={20816:2},atPaz=()=>(ATEK[today()]?[0,1,2,3,4]:[0,1,2,3]).map(i=>{const h=x=>hash(today()*31+i,x);let n=0;const ir=i===4?ATEK[today()]:i===3?atCins():0,a={s:ir*ATK+1+Math.floor(h('soy')*2e9),c:h('cins')<.5?'d':'e',h:atOz(()=>h('oz'+n++),null,ir),i};a.f=Math.round(atDeg(a)*(ir?2:1.15)/50)*50;return a}),atAlindi=i=>S.atp.gun===today()&&S.atp.l.includes(i);
+const ATEK={},atPaz=()=>(ATEK[today()]?[0,1,2,3,4]:[0,1,2,3]).map(i=>{const h=x=>hash(today()*31+i,x);let n=0;const ir=i===4?ATEK[today()]:i===3?atCins():0,a={s:ir*ATK+1+Math.floor(h('soy')*2e9),c:h('cins')<.5?'d':'e',h:atOz(()=>h('oz'+n++),null,ir),i};a.f=Math.round(atDeg(a)*(ir?2:1.15)/50)*50;return a}),atAlindi=i=>S.atp.gun===today()&&S.atp.l.includes(i);
 const HIZ=[['bin','Çocuklara at bindir',.25,12,a=>true,a=>40+a.h[1]*.8,'Her at yapar'],['tur','Doğa turu',1,25,a=>a.h[1]>=25,a=>90+a.h[1]*3,'Dayanıklılık en az 25'],['ders','Binicilik dersi',2,32,a=>atPu(a)>=35,a=>160+atPu(a)*6,'Puanı en az 35'],['yuk','Odun taşıma',2,34,a=>a.h[2]>=40,a=>130+a.h[2]*6,'Güç en az 40'],['yaris','Kasaba yarışı',1.5,50,a=>a.h[0]>=30,a=>0,'Hız en az 30']],HB=k=>HIZ.find(x=>x[0]===k)||['eski','Son iş',4,45,a=>false,a=>350+a.h[2]*8,''],ODL=[6000,2500,1000];
 const enG=(a,H)=>Math.round(H[3]*(1-a.h[1]/250)),atBos=a=>!a.is&&!atTay(a)&&!a.g,atYap=(a,H)=>atBos(a)&&H[4](a)&&(a.e??100)>=enG(a,H),atEn=a=>HIZ.filter(H=>H[0]!=='yaris'&&atYap(a,H)).sort((x,y)=>y[5](a)-x[5](a))[0],atBit=a=>a.is&&now()>=a.is.at;
 function atGon(a,k){const H=HB(k);if(!atYap(a,H))return false;a.e=(a.e??100)-enG(a,H);a.is={k,b:now(),at:now()+sure(H[2])*1000};return true}
@@ -2883,12 +2883,13 @@ const YENI=[
   ['yun','Koyunlar 8 saatte bir kırkılıyor',()=>`Eskiden 12 saatti. Artık günde 2 yerine 3 kez kırkarsın, dişileri 4 saatte bir sağarsın. Her kırkımda çıkan yün aynı. Sakız her sağımda 6 yerine ${KOYI[2].sut[0]} süt verir, daha sık sağıldığı için günlük sütü değişmez.`],
   ['para','Yün ucuzladı, kazancın aynı',()=>`Yün çoğaldığı için fiyatı 50 altından ${item('yun').sat} altına indi. Yünden günlük kazancın değişmez. Çorap ve kilim de ucuzladı ama daha çabuk dokunuyor.${S.ynf?` Elindeki yünün farkı olarak kasana <b>${num(S.ynf)} altın</b> koyduk.`:''}`],
   ['cark','Altın Koyun aynı','Altın Koyun yine günde 2 kez kırkılır ve aynı altını verir. Yünü ucuzladığı için bir buçuk kat yün verir.']]},
- {n:33,g:'29 Aralık (sekizinci güncelleme)',l:[
-  ['at','Bugüne özel: İngiliz atı','At pazarına bugün Arap atının yanına bir de İngiliz atı geldi. En hızlı ırktır, kısa yarış onun işidir. Yalnız bugün var, gece yarısı gider. Atlar sayfasından bakabilirsin.']]},
  {n:34,g:'29 Aralık (dokuzuncu güncelleme)',l:[
   ['traktor','Traktör galerisi açıldı',()=>`Dört traktör var: ${TRA.slice(1).map(a=>`${a.ad} ${num(a.al)}`).join(', ')}. Traktörü olanın Emektar'ı hazır. Hepsi aynı işi yapar, farkları gösterişi. Traktör artık evinin önünde duruyor, ona dokun.<button class="btn" data-trk="1" id="yentrk" style="margin-top:8px">Galeriye git</button>`],
   ['para','Boya, plaka, römork','Dokuz boya var, istersen altın kaplat. İlinin koduyla kendi plakanı yaz, bayrak, püskül ve nazar boncuğu tak. Römorkun yanına da yazını seç. Almadan önce traktörünün üstünde görürsün.'],
-  ['kam','Herkes görür','Traktörün misafirlerinin karşısına ve Köygram fotoğraflarına çıkar. Harcadığın para kârından düşülmez.']]}];
+  ['kam','Herkes görür','Traktörün misafirlerinin karşısına ve Köygram fotoğraflarına çıkar. Harcadığın para kârından düşülmez.']]},
+ {n:35,g:'29 Aralık (onuncu güncelleme)',l:[
+  ['traktor','Römork pahalandı',()=>`Römork artık ${num(TRROM)} altın. Alanınki kendinde kalır.`],
+  ['at','İngiliz atı pazardan çekildi','Bugüne özel gelen İngiliz atı at pazarından kalktı, alan olduysa kendinde kalır. İngiliz atı pazar günü yine gelecek. Bugün pazarda Arap atı var.']]}];
 const yenK=v=>`<div class="kart"><h3>${v.g}</h3>${v.l.map(([i,b,t])=>`<div class="bilgi" style="margin-top:10px">${ic(i)}<span>${b}</span></div><p style="margin-top:4px">${typeof t==='function'?t():t}</p>`).join('')}</div>`;
 function yenAc(l){put($('yent'),[...l].reverse().map(yenK).join('')+'<button class="btn wide">Anladım</button>');$('yent').querySelector('.btn.wide').onclick=()=>{yenTamam();$('dYen').close()};$('dYen').showModal();$('dYen').scrollTop=0;$('yent').scrollTop=0}
 /* okundu sayılması için Anladım ya da Kapat'a basılması gerekir; başka bir şey kapatırsa birkaç saniye sonra yine açılır */
@@ -3341,7 +3342,7 @@ const konFoto=()=>[S.kon.a,S.kon.i?1:0];
    S.tg: {v: alınan traktörler, m: kullanılan, c: boya, cv: alınan boyalar, a: altın kaplama açık mı, av: alındı mı, s: {süs: 1 takılı, 0 çıkarılmış}, p: plakadaki ad, rv: römork alındı, r: takılı, rc: römork boyası, y: yazısı}
    Resimler uc/trk.py ile modellenir, uc4.json içindedir; oyun açıldıktan sonra yüklenir */
 const TRA=[null,{ad:'Emektar',al:MAK.traktor.al,t:'Küçük, eski, hiç yolda bırakmaz.',c:0},{ad:'Tarla traktörü',al:6e4,t:'Orta boy, tentesi gölge yapar.',c:1},{ad:'Kabinli traktör',al:25e4,t:'Camlı kabin, tepede dört far.',c:2},{ad:'Ağa traktörü',al:1e6,t:'En büyüğü. Çift arka teker, iki krom egzoz.',c:3}],
- /* ad, gövde, jant, fiyat */TRR=[['Kırmızı','#d8301f','#ffc527',5e3],['Mavi','#2f6fd0','#f4f1e6',5e3],['Yeşil','#2c8a4a','#f4f1e6',5e3],['Siyah','#1d1f24','#d8301f',25e3],['Sarı','#e9b81f','#f4f1e6',5e3],['Turuncu','#f08a24','#f4f1e6',1e4],['Beyaz','#efece2','#33363d',1e4],['Mor','#7a2fae','#f4f1e6',15e3],['Pembe','#e0568f','#f4f1e6',15e3]],TRALT=2e6,TRROM=4e4,
+ /* ad, gövde, jant, fiyat */TRR=[['Kırmızı','#d8301f','#ffc527',5e3],['Mavi','#2f6fd0','#f4f1e6',5e3],['Yeşil','#2c8a4a','#f4f1e6',5e3],['Siyah','#1d1f24','#d8301f',25e3],['Sarı','#e9b81f','#f4f1e6',5e3],['Turuncu','#f08a24','#f4f1e6',1e4],['Beyaz','#efece2','#33363d',1e4],['Mor','#7a2fae','#f4f1e6',15e3],['Pembe','#e0568f','#f4f1e6',15e3]],TRALT=2e6,TRROM=15e4,
  TRSU=[['nz','Nazar boncuğu',5e3,'Önüne takılır.'],['pk','Püskül',1e4,'Renk renk sallanır.'],['lm','Tepe lambası',15e3,'Turuncu yanar.'],['by','Bayrak',2e4,'Arkasında dalgalanır.'],['pl','Plaka',1e4,'İlinin koduyla senin plakan.']],
  TRYZ=['Dedemin emaneti','Babam sağ olsun','Maşallah','Rampaların ustası','Acele etme, ekin bekler','Yavaş git, çay sıcak','Gönlüm tarlada','Nazar etme, çalış','Köyün gururu','Ağanın malı','Kısmetse hasat','Toprak bizim, ter bizim'],
  TRPK='Adana,Adıyaman,Afyonkarahisar,Ağrı,Amasya,Ankara,Antalya,Artvin,Aydın,Balıkesir,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Çanakkale,Çankırı,Çorum,Denizli,Diyarbakır,Edirne,Elazığ,Erzincan,Erzurum,Eskişehir,Gaziantep,Giresun,Gümüşhane,Hakkari,Hatay,Isparta,Mersin,İstanbul,İzmir,Kars,Kastamonu,Kayseri,Kırklareli,Kırşehir,Kocaeli,Konya,Kütahya,Malatya,Manisa,Kahramanmaraş,Mardin,Muğla,Muş,Nevşehir,Niğde,Ordu,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,Tekirdağ,Tokat,Trabzon,Tunceli,Şanlıurfa,Uşak,Van,Yozgat,Zonguldak,Aksaray,Bayburt,Karaman,Kırıkkale,Batman,Şırnak,Bartın,Ardahan,Iğdır,Yalova,Karabük,Kilis,Osmaniye,Düzce'.split(',');
