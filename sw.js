@@ -1,4 +1,4 @@
-const V='6cc38a56e1',L=['./','oyun.js?v=6cc38a56e1','sunucu.js?v=6cc38a56e1','supabase.js?v=6cc38a56e1','mahalleler.json','uc1.json?v=ce739ffb3e','uc2.json?v=ce739ffb3e','uc3.json?v=cf6fd970a0','baloo-latin.woff2','baloo-latin-ext.woff2','ikon-192.png','logo.svg','manifest.webmanifest'];
+const V='766e3e0871',L=['./','oyun.js?v=766e3e0871','sunucu.js?v=766e3e0871','supabase.js?v=766e3e0871','mahalleler.json','uc1.json?v=ce739ffb3e','uc2.json?v=ce739ffb3e','uc3.json?v=c4542433b8','baloo-latin.woff2','baloo-latin-ext.woff2','ikon-192.png','logo.svg','manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(L)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
