@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),now=()=>NT??Date.now()+(window.__kay||0),i
 /* ===== AYARLAR: oyunun bütün sayıları burada, herkes için aynıdır =====
    tohum = tohum fiyatı, sat = tek ürünün fiyatı (her hasat 4 ürün), sa = büyüme süresi (saat) */
 /* yenilikler raporunun son numarası (zz_hedef.js, YENI): her yayında bir artar */
-const YNO=26;
+const YNO=27;
 const HASAT=4,CROP={bugday:{ad:'Buğday',tohum:4,sat:6,sa:1/6},havuc:{ad:'Havuç',tohum:11,sat:9,sa:1/3},misir:{ad:'Mısır',tohum:15,sat:12,sa:.5},aycicek:{ad:'Ayçiçeği',tohum:18,sat:14,sa:2/3},domates:{ad:'Domates',tohum:22,sat:17,sa:5/6},lahana:{ad:'Lahana',tohum:28,sat:21,sa:1.25},cilek:{ad:'Çilek',tohum:37,sat:27,sa:2},kabak:{ad:'Kabak',tohum:47,sat:34,sa:3},karpuz:{ad:'Karpuz',tohum:58,sat:42,sa:4},ejder:{ad:'Ejder',tohum:78,sat:56,sa:8}};
 /* süreler 28 Aralık'ta kısaldı, fiyatlar ona göre indi. ESF: eski [tohum, satış, süre]. İşlenmiş ürünün işçilik payı ve eski çiftliklere verilen fark buradan hesaplanır */
 const ESF={bugday:[2,6,1.5],havuc:[5,13,3],misir:[12,23,6],aycicek:[18,28,7.5],domates:[25,31,9],lahana:[32,36,12],cilek:[45,54,15],kabak:[80,78,24],karpuz:[140,130,36],ejder:[250,220,54]},ESFI={},eskF=k=>ESFI[k]??ESF[k]?.[1]??item(k)?.sat??0;
@@ -2826,7 +2826,9 @@ const YENI=[
   ['tarla','Yeni tarlalara seviye sınırı',()=>`Kardeşinin tarlası ${KARDES.sv}., dere kenarı ${ARZ.dere.sv}., tepe ${ARZ.tepe.sv}. seviyede satın alınır. ${KARDES.sv}. seviyeden önce kardeşinin tarlasını yalnız dava açıp kazanarak alabilirsin. Fiyatlar aynı, alanın tarlası kendinde kalır.`]]},
  {n:26,g:'29 Aralık',l:[
   ['ejder','Tohumcunun günlük stoku var',()=>`Tohumcu artık tarla başına günde ${TSTK.ejder} ejder, ${TSTK.karpuz} karpuz tohumu satıyor. Sende ${tarN()} tarla var: günde ${tstS('ejder')} ejder, ${tstS('karpuz')} karpuz. Gece yarısı yenilenir, öbür tohumlar sınırsız.`],
-  ['tarla','Elindeki tohum senin','Elinde iki günlükten çok varsa tohumcu yenisini satmaz ama elindekini dilediğin gibi ekersin. Ejder ve karpuz tohumu arkadaşa satılmaz, hediye edilmez. Çeşit eken bundan zarar etmez.']]}];
+  ['tarla','Elindeki tohum senin','Elinde iki günlükten çok varsa tohumcu yenisini satmaz ama elindekini dilediğin gibi ekersin. Ejder ve karpuz tohumu arkadaşa satılmaz, hediye edilmez. Çeşit eken bundan zarar etmez.']]},
+ {n:27,g:'29 Aralık (ikinci güncelleme)',l:[
+  ['inek',"Oyunun yeni adı: Dedemin Emaneti",'<img src="logo.svg" alt="Dedemin Emaneti" width="1000" height="724" style="display:block;width:100%;height:auto;border-radius:16px;margin:8px 0">Yalnız ad ve logo değişti. Çiftliğin, paran ve hayvanların olduğu gibi duruyor, sitenin adresi de aynı. Telefonunun ana ekranındaki simge bir süre eski görünebilir. Onu silme, oyun oradan yine açılır.']]}];
 const yenK=v=>`<div class="kart"><h3>${v.g}</h3>${v.l.map(([i,b,t])=>`<div class="bilgi" style="margin-top:10px">${ic(i)}<span>${b}</span></div><p style="margin-top:4px">${typeof t==='function'?t():t}</p>`).join('')}</div>`;
 function yenAc(l){put($('yent'),[...l].reverse().map(yenK).join('')+'<button class="btn wide">Anladım</button>');$('yent').querySelector('.btn.wide').onclick=()=>{yenTamam();$('dYen').close()};$('dYen').showModal();$('dYen').scrollTop=0;$('yent').scrollTop=0}
 /* okundu sayılması için Anladım ya da Kapat'a basılması gerekir; başka bir şey kapatırsa birkaç saniye sonra yine açılır */
@@ -3114,7 +3116,7 @@ let dvS=0;function dvTik(){const b=$('dvl');b.hidden=!dvKod();if(!synced||!dvKod
 /* Arkadaşlar sayfasının başındaki kart */
 function dvKart(){if(!dvKod())return'';const l=dvBen(),n=S.dvt?.length||0;
  return`<div class="kart" id="dvk"><div class="bilgi">${ic('ark')}<span>Arkadaşını çağır<small>${n>=DVO.n?'Bütün davet ödüllerini aldın, yine de çağırabilirsin':`Kalan davet ödülü: ${DVO.n-n}`}</small></span></div><p>Arkadaşın senin linkinden başlayıp ${DVO.sv}. seviyeye gelince sana ${DVO.el} elmas, ona ${num(DVO.cp)} altın ve ${DVO.ce} elmas gelir.</p><button class="btn wide" data-dv="wa" id="dvw">WhatsApp'tan çağır</button><button class="btn alt wide" data-dv="kop" id="dvc" style="margin:8px 0 0">Linki kopyala</button>${l.length?l.slice(0,20).map(x=>`<div class="row"><b>${esc(x.ad)}<small>${x.ok?`${DVO.sv}. seviyeye geldi`:'Oynuyor, '+DVO.sv+'. seviyeye gelmedi'}</small></b></div>`).join(''):''}</div>`}
-const dvYaz=()=>`Dededen kalan bir çiftliğim var, gel komşum ol! Üyelik yok, hemen başlıyorsun. ${DVO.sv}. seviyeye gelince ikimize de hediye var: ${dvUrl()}`;
+const dvYaz=()=>`Dedemin Emaneti diye bir çiftlik oyunu oynuyorum, gel komşum ol! Üyelik yok, hemen başlıyorsun. ${DVO.sv}. seviyeye gelince ikimize de hediye var: ${dvUrl()}`;
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-dv]'),k=b?.dataset.dv;if(!k||!dvKod())return;snd('tik');
  if(k==='ac'){$('dLig').close();return tabAc('ark')}
  if(k==='wa'){window.open('https://wa.me/?text='+encodeURIComponent(dvYaz()),'_blank','noopener');return}
