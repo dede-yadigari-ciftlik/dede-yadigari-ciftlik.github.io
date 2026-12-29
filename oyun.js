@@ -3119,6 +3119,9 @@ const hkVer=x=>{if(x.w==='para')S.coin+=x.n;else if(x.w==='elmas'){S.elm+=x.n;el
 function hkEk(t,w,n){const L=S.hkt??=[],b=L.find(x=>x.t===t&&x.w===w);if(b)b.n+=n;else if(L.length>39)return hkVer({w,n});else L.push({t,w,n});bil(`${t}: ${hkAd(w,n)} hediye kutunda.`,1);hkY.push(`${t}: ${hkAd(w,n)}`);clearTimeout(hkZ);hkZ=setTimeout(hkBil,900);hkDug();save()}
 /* aynı anda gelenler tek bildirimde */
 const hkY=[];let hkZ=0;function hkBil(){const l=hkY.splice(0);if(l.length&&!$('dHed').open&&!yokL&&(S.bil||'o')!=='y')toast(l.length>1?`Hediye kutuna ${l.length} ödül geldi.`:`${l[0]} hediye kutunda.`)}
+/* oyun sahibinin tek bir çiftliğe yolladığı hediye: [no, hesap numarasının başı, ne, kaç, yazı]. Hediye kutusuna bir kez girer (S.ozh), kâra sayılmaz */
+const OZH=[[1,'accce1cf-','para',2e4,'Köyden hoş geldin hediyesi']];
+setInterval(()=>{if(!on||!synced||!me||!S.yer||!S.ad)return;for(const[n,k,w,a,t]of OZH)if(String(me).startsWith(k)&&!(S.ozh||[]).includes(n)){S.ozh=[...(S.ozh||[]),n];hkEk(t,w,a);draw();push()}},3000);
 const kmHk=()=>!S.kmp&&!!kmD&&(kmD.n<KMN||kmD.ben>0)&&!!S.ad;
 /* [kimlik, simge, başlık, açıklama, düğme, iş, kendiliğinden alınır mı] */
 function hkL(){const L=[],ek=(...a)=>L.push(a);if(!S.yer)return L;
