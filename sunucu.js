@@ -3,6 +3,16 @@
 let ku=null;/* oturum */const say=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
 const hata=()=>Object.assign(new Error('unavailable'),{code:'unavailable'});
 window.ONSITE=1;
+/* bakım: A.bakim açıkken oyuna yalnız sahibi girer. Özel link bir kez açılınca o cihazda hatırlanır */
+{const m=/[?&]usta=([\w]+)/.exec(location.search);if(m){say('dede-usta',m[1]);history.replaceState(null,'','./')}}
+const ozet=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const ustaMi=async L=>{try{const c=JSON.parse(say('dede-oturum')||'null')?.user?.id;for(const t of[say('dede-usta'),c])if(t&&(t==='acik'||L.includes(await ozet(t)))){if(t===c)say('dede-usta','acik');return true}}catch{}return false};
+const ayarOku=async()=>{const r=await fetch('ayar.js?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();return{bakim:/bakim:1/.test(t),usta:t.match(/[0-9a-f]{64}/g)||[]}};
+function bakimAc(){const e=document.createElement('div');e.id='bakim';e.setAttribute('role','status');e.style.cssText='position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#3a2313;background:#8ccf4d linear-gradient(#9fdcf5 0 46%,#a9dc6a 46% 60%,#7dc043)';
+ e.innerHTML='<img src="logo.svg" alt="Dedemin Emaneti" style="box-sizing:border-box;width:min(340px,80vw,50vh);height:auto;border:5px solid #6d3e1f;border-radius:26px;box-shadow:0 5px 0 #0003"><div style="max-width:350px;padding:16px 18px;border-radius:18px;background:#fffaf0;border:3px solid #d8c69c"><h1 style="margin:0 0 6px;font-size:24px">Site bakımda</h1><p style="margin:0;font-size:17px;line-height:1.4">Köyde tamirat var, oyunu yeniliyoruz. Çiftliğin olduğu gibi duruyor. Bitince bu sayfa kendiliğinden açılacak.</p></div>';
+ document.body.append(e);setInterval(async()=>{if(document.hidden)return;try{if(!(await ayarOku()).bakim)location.replace('./?s='+Date.now())}catch{}},3e4)}
+/* oyun açıkken bakım başlarsa kaydedip bakım sayfasına geçer */
+setInterval(async()=>{if(document.hidden||$('bakim'))return;try{const y=await ayarOku();if(y.bakim&&!await ustaMi(y.usta)){try{window.OYUNKAYDET?.()}catch{}await bekle(1800);location.replace('./?s='+Date.now())}}catch{}},6e4);
 /* arkadaş daveti: linkteki kod saklanır, yeni çiftlik kurulunca oyun okur */
 {const m=/[?&]d=([0-9a-f]{8})(?![0-9a-f])/.exec(location.search);if(m){say('dede-davet',m[1]);history.replaceState(null,'','./')}if(say('dede-davet'))$('gdv').hidden=false}
 const sb=A.url&&A.key?supabase.createClient(A.url,A.key,{auth:{flowType:'pkce',storageKey:'dede-oturum'}}):null;
@@ -89,4 +99,4 @@ async function yBak(don){if(!yBu||document.hidden)return;if(!yVar&&Date.now()-yS
  if(!yVar)return;if(ySerbest()&&(don||Date.now()-yDok>4e4))return yYenile();if(!$('ysur')){const b=document.createElement('button');b.id='ysur';b.className='btn';b.textContent='Oyun yenilendi, dokun ve güncelle';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 74px);z-index:900;width:max-content;max-width:92vw';b.onclick=()=>{b.textContent='Kaydediliyor';yYenile()};document.body.append(b)}}
 document.addEventListener('pointerdown',()=>{yDok=Date.now()},true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)yBak(1)});setInterval(()=>yBak(0),2e4);
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
-kur()})();
+(async()=>{if(A.bakim&&!await ustaMi(A.usta||[]))return bakimAc();kur()})()})();
