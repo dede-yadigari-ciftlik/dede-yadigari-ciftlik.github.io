@@ -1,8 +1,8 @@
-const V='88b15f50ae',L=['./','oyun.js?v=88b15f50ae','sunucu.js?v=88b15f50ae','supabase.js?v=88b15f50ae','mahalleler.json','uc1.json?v=ce739ffb3e','uc2.json?v=ce739ffb3e','uc3.json?v=c4542433b8','uc4.json?v=c80ac252f4','uc5.json?v=a6e523f6ba','uc6.json?v=475d7dfa3d','uc7.json?v=fd5c702f8d','baloo-latin.woff2','baloo-latin-ext.woff2','ikon-192.png','logo.svg','manifest.webmanifest'];
+const V='a8ccfa65ed',L=['./','oyun.js?v=a8ccfa65ed','sunucu.js?v=a8ccfa65ed','supabase.js?v=a8ccfa65ed','mahalleler.json','uc1.json?v=ce739ffb3e','uc2.json?v=ce739ffb3e','uc3.json?v=c4542433b8','uc4.json?v=c80ac252f4','uc5.json?v=a6e523f6ba','uc6.json?v=475d7dfa3d','uc7.json?v=fd5c702f8d','baloo-latin.woff2','baloo-latin-ext.woff2','ikon-192.png','logo.svg','manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(L)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
  if(e.request.mode==='navigate'){if(!/\/(index\.html)?$/.test(u.pathname))return;e.respondWith(fetch(u.href,{cache:'no-cache'}).then(r=>{if(r.ok){const c=r.clone();e.waitUntil(caches.open(V).then(k=>k.put('./',c)))}return r}).catch(()=>caches.match('./')));return}
  if(u.pathname.endsWith('ayar.js')){e.respondWith(fetch(e.request).then(r=>{const c=r.clone();e.waitUntil(caches.open(V).then(k=>k.put(e.request,c)));return r}).catch(()=>caches.match(e.request)));return}
- if(u.pathname.includes('/konak/')){e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(r=>{if(r.ok){const c=r.clone();e.waitUntil(caches.open(V).then(k=>k.put(e.request,c)))}return r})));return}
+ if(/\/(konak|film)\//.test(u.pathname)){e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).then(r=>{if(r.ok){const c=r.clone();e.waitUntil(caches.open(V).then(k=>k.put(e.request,c)))}return r})));return}
  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)))});
