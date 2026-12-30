@@ -37,6 +37,8 @@ const ver=D=>D.cb({docs:[...D.m].map(([i,v])=>snap(i,v)),metadata:{fromCache:fal
 let sonY=0;async function yeni(){if(document.hidden||!son||!ku||Date.now()-sonY<3000)return;sonY=Date.now();const{data,error}=await sb.from('ortak').select('kol,id,veri,guncel').in('kol',Object.keys(din)).gt('guncel',son).order('guncel').limit(500).then(r=>r,()=>({error:1}));if(error||!data?.length)return;const t=new Set;for(const r of data){son=r.guncel;const D=din[r.kol];if(D?.v){D.m.set(r.id,r.veri);t.add(D)}}t.forEach(ver)}
 window.OYUNTAZE=()=>yeni();
 window.KMP=Object.fromEntries(['durum','al'].map(k=>[k,async()=>{const{data,error}=await sb.rpc('kampanya_'+k);if(error)throw hata();return data}]));
+/* yarış: sonuç, puan ve ödül sunucuda (sema6.sql) */
+window.KOSU=Object.fromEntries([['durum','kosu_durum'],['kayit','kosu_kayit','no'],['odul','kosu_odul','anahtar']].map(([k,f,p])=>[k,async v=>{const{data,error}=await sb.rpc(f,p?{[p]:v}:undefined);if(error)throw Object.assign(hata(),{code:error.code});return data}]));
 const col=k=>({limit:n=>({onSnapshot(cb,e){const D=din[k]={n,cb,e,m:new Map,v:0};ilk(k);return()=>{if(din[k]===D)delete din[k]}}})});
 /* köylü yorumları */
 const YOE=['Ekinler biraz susuz kalmış, benden söylemesi.','Fotoğraf eğri, ufuk çizgisi kaymış evladım.','Deden olsa şu köşeyi bir düzeltirdi.','Güzel de, çitin boyası nerede?','Ben olsam arayı bu kadar sık ekmezdim.','Bu saatte fotoğraf mı çekilir, iş bekler.','Komşunun tarlası daha dik duruyor, darılma.','Şu otları da yolsaydın tam olurdu.','Eh, fena değil. Daha iyisini de gördük.'],
@@ -99,4 +101,6 @@ async function yBak(don){if(!yBu||document.hidden)return;if(!yVar&&Date.now()-yS
  if(!yVar)return;if(ySerbest()&&(don||Date.now()-yDok>4e4))return yYenile();if(!$('ysur')){const b=document.createElement('button');b.id='ysur';b.className='btn';b.textContent='Oyun yenilendi, dokun ve güncelle';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 74px);z-index:900;width:max-content;max-width:92vw';b.onclick=()=>{b.textContent='Kaydediliyor';yYenile()};document.body.append(b)}}
 document.addEventListener('pointerdown',()=>{yDok=Date.now()},true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)yBak(1)});setInterval(()=>yBak(0),2e4);
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
+/* giriş ekranında beklerken oyunun resimleri önden iner; internet tasarrufu açıksa inmez */
+setTimeout(()=>{if($('bakim')||!$('gm')?.offsetWidth||navigator.connection?.saveData)return;for(const[f,v]of[['uc1','UCV'],['uc2','UCV'],['uc7','UCV7'],['uc3','UCV3']])if(window[v])fetch(f+'.json?v='+window[v],{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{})},1500);
 (async()=>{if(A.bakim&&!await ustaMi(A.usta||[]))return bakimAc();kur()})()})();
