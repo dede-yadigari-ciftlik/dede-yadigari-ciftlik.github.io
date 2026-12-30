@@ -2979,6 +2979,7 @@ const YENI=[
   ['at','Hayvanlar yenilendi','İnekler, koyunlar, tavuklar, atlar ve kangallar baştan çizildi. Hayvanının rengi, lekesi, adı, takısı ve kazancı aynı, yalnız görünüşü güzelleşti.'],
   ['kupa','Atlar dörtnala','Yarışta ve eğitim parkurunda atlar artık dörtnala koşuyor.']]},
  {n:41,g:'30 Aralık (üçüncü güncelleme)',l:[
+  ['ev','Herkes baştan başladı','31 Aralık 2026\'da bütün çiftlikler sıfırlandı. Herkes aynı günde, aynı parayla yeniden başladı.'],
   ['kupa','Yarış artık sunucuda koşuluyor','Köy Kupası’nın sonucunu, puanını ve ödülünü artık sunucu belirliyor. Herkes aynı sonucu görür, sonuç sonradan değişmez. Birkaç gün gelmezsen birikmiş ödüllerin seni bekler. Yeni açılan çiftlikler ilk gün yarışa giremez.'],
   ['yun','Her koyun başka','Koyunlarının yün rengi, yüzü, lekesi ve boyu artık birbirinden farklı. Kuzuyken neyse büyüyünce de odur, komşun da aynı görür. Yünü ve sütü değişmez.'],
   ['tarla','Toprak canlandı','Yağmurda toprak koyulaşır, üst üste aynı ürünü ekersen çatlar. Sabah hafif sis iner, akşam evin camları yanar. Hasatta saman savrulur.'],

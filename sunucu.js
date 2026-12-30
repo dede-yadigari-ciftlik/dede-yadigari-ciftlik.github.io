@@ -1,6 +1,8 @@
 /* Oyunu siteye bağlayan parça: giriş, kayıt, sunucu saati, hesap */
 (()=>{const A=window.AYAR||{},$=i=>document.getElementById(i),bekle=ms=>new Promise(r=>setTimeout(r,ms)),KEY='dede-ciftligi';
 let ku=null;/* oturum */const say=(k,v)=>{try{return v===undefined?localStorage.getItem(k):v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
+/* 31 Aralık 2026: herkes baştan başladı. Cihazdaki eski çiftlik kopyası ve oturum bir kez silinir */
+if(say('dede-nesil')!=='2'){const v=say(KEY)||say('dede-oturum')||say('dede-sahip');for(const k of[KEY,KEY+'-okunamayan','dede-yedek','dede-oturum','dede-sahip','dede-tasindi','dede-anahtar'])say(k,null);if(v)say('dede-yenibas','1');say('dede-nesil','2')}
 const hata=()=>Object.assign(new Error('unavailable'),{code:'unavailable'});
 window.ONSITE=1;
 /* bakım: A.bakim açıkken oyuna yalnız sahibi girer. Özel link bir kez açılınca o cihazda hatırlanır */
@@ -9,7 +11,7 @@ const ozet=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new 
 const ustaMi=async L=>{try{const c=JSON.parse(say('dede-oturum')||'null')?.user?.id;for(const t of[say('dede-usta'),c])if(t&&(t==='acik'||L.includes(await ozet(t)))){if(t===c)say('dede-usta','acik');return true}}catch{}return false};
 const ayarOku=async()=>{const r=await fetch('ayar.js?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const t=await r.text();return{bakim:/bakim:1/.test(t),usta:t.match(/[0-9a-f]{64}/g)||[]}};
 function bakimAc(){const e=document.createElement('div');e.id='bakim';e.setAttribute('role','status');e.style.cssText='position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#3a2313;background:#8ccf4d linear-gradient(#9fdcf5 0 46%,#a9dc6a 46% 60%,#7dc043)';
- e.innerHTML='<img src="logo.svg" alt="Dedemin Emaneti" style="box-sizing:border-box;width:min(340px,80vw,50vh);height:auto;border:5px solid #6d3e1f;border-radius:26px;box-shadow:0 5px 0 #0003"><div style="max-width:350px;padding:16px 18px;border-radius:18px;background:#fffaf0;border:3px solid #d8c69c"><h1 style="margin:0 0 6px;font-size:24px">Site bakımda</h1><p style="margin:0;font-size:17px;line-height:1.4">Köyde tamirat var, oyunu yeniliyoruz. Çiftliğin olduğu gibi duruyor. Bitince bu sayfa kendiliğinden açılacak.</p></div>';
+ e.innerHTML='<img src="logo.svg" alt="Dedemin Emaneti" style="box-sizing:border-box;width:min(340px,80vw,50vh);height:auto;border:5px solid #6d3e1f;border-radius:26px;box-shadow:0 5px 0 #0003"><div style="max-width:350px;padding:16px 18px;border-radius:18px;background:#fffaf0;border:3px solid #d8c69c"><h1 style="margin:0 0 6px;font-size:24px">Site bakımda</h1><p style="margin:0;font-size:17px;line-height:1.4">Köyde tamirat var, oyunu yeniliyoruz. Bitince bu sayfa kendiliğinden açılacak.</p></div>';
  document.body.append(e);setInterval(async()=>{if(document.hidden)return;try{if(!(await ayarOku()).bakim)location.replace('./?s='+Date.now())}catch{}},3e4)}
 /* oyun açıkken bakım başlarsa kaydedip bakım sayfasına geçer */
 setInterval(async()=>{if(document.hidden||$('bakim'))return;try{const y=await ayarOku();if(y.bakim&&!await ustaMi(y.usta)){try{window.OYUNKAYDET?.()}catch{}await bekle(1800);location.replace('./?s='+Date.now())}}catch{}},6e4);
@@ -51,14 +53,14 @@ window.claude={use:async n=>{if(n==='sample')return smp;await hazir;return!sb||!
 
 /* giriş */
 const mesaj=t=>{$('gmes').textContent=t||''};let basla=0;
-async function ac(){if(basla)return;basla=1;$('giris').hidden=true;if(sb){const o=say('dede-sahip');if(ku&&o&&o!==ku.id){const y=say(KEY);if(y)say('dede-yedek',y);say(KEY,null)}if(ku)say('dede-sahip',ku.id);say('dede-tasindi',null);if(hazir){window.__kay=+say('dede-saat')||0;hazir.then(saatKur)}else await saatKur();setInterval(yeni,20000);document.addEventListener('click',e=>{if(e.target.closest('#oTab,#ap-sosyal,#ap-ark,#rank'))yeni()});setInterval(()=>document.hidden||saatKur(),3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden){saatKur();yeni()}})}window.OYUN();hesapCiz()}
+async function ac(){if(basla)return;basla=1;$('giris').hidden=true;if(sb){const o=say('dede-sahip');if(ku&&o&&o!==ku.id){const y=say(KEY);if(y)say('dede-yedek',y);say(KEY,null)}if(ku)say('dede-sahip',ku.id);say('dede-tasindi',null);say('dede-yenibas',null);if(hazir){window.__kay=+say('dede-saat')||0;hazir.then(saatKur)}else await saatKur();setInterval(yeni,20000);document.addEventListener('click',e=>{if(e.target.closest('#oTab,#ap-sosyal,#ap-ark,#rank'))yeni()});setInterval(()=>document.hidden||saatKur(),3e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden){saatKur();yeni()}})}window.OYUN();hesapCiz()}
 async function kur(){if(!sb)return ac();$('gg').hidden=!A.google;let s=null,c0=null;try{c0=JSON.parse(say('dede-oturum'))}catch{}const oturum=()=>sb.auth.getSession().then(r=>r.data?.session||null,()=>null),g0=oturum(),var0=c0?.user?.id&&say(KEY);
  s=var0?await Promise.race([g0,bekle(navigator.onLine?5000:700).then(()=>0)]):await g0;
  sb.auth.onAuthStateChange((o,x)=>{if(x?.user)ku=x.user;if(o==='SIGNED_OUT'&&basla&&!tsn)cks?location.replace('./'):setTimeout(tasindi)});
  const h=new URLSearchParams(location.search).get('error_description');if(h||/[?&](code|s)=/.test(location.search))history.replaceState(null,'','./');if(s){ku=s.user;setTimeout(yokla,3000);return ac()}
  /* internet yokken oturum yenilenemez ama silinmez: çiftlik cihazdaki kayıtla açılır, bağlantı gelince sunucuya bağlanır */
  if(var0&&say('dede-oturum')){ku=c0.user;hazir=(async()=>{let x=s===0?await g0:null;while(!x){if(!say('dede-oturum')){tasindi();return new Promise(()=>{})}await bekle(4000);x=await oturum()}ku=x.user;yokla()})();return ac()}
- if(say('dede-tasindi')||say('dede-sahip')&&say(KEY))gecti();$('giris').hidden=false;if(h)mesaj('Google ile giriş tamamlanmadı. Yeniden deneyebilirsin.')}
+ if(say('dede-tasindi')||say('dede-sahip')&&say(KEY))gecti();$('giris').hidden=false;if(say('dede-yenibas'))mesaj('Oyun baştan sona yenilendi, bu yüzden bütün çiftlikler sıfırlandı. Herkes yeniden, eşit başlıyor.');if(h)mesaj('Google ile giriş tamamlanmadı. Yeniden deneyebilirsin.')}
 $('gm').onclick=async e=>{e.target.disabled=true;mesaj('Çiftliğin hazırlanıyor.');const{data,error}=await sb.auth.signInAnonymously().catch(()=>({error:1}));e.target.disabled=false;if(error||!data?.user)return mesaj(navigator.onLine?'Şu an giriş yapılamadı. Biraz sonra yeniden dene.':'İnternet bağlantın yok. Bağlanınca yeniden dene.');ku=data.user;mesaj('');ac()};
 /* çiftlik anahtarı */
 /* yeni gelen yalnız "Oyuna başla" görür; çiftliği olan küçük düğmeyle anahtarını yazar */
