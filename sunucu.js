@@ -105,4 +105,5 @@ document.addEventListener('pointerdown',()=>{yDok=Date.now()},true);document.add
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker?.register('sw.js').catch(()=>{});
 /* giriş ekranında beklerken oyunun resimleri önden iner; internet tasarrufu açıksa inmez */
 setTimeout(()=>{if($('bakim')||!$('gm')?.offsetWidth||navigator.connection?.saveData)return;for(const[f,v]of[['uc1','UCV'],['uc2','UCV'],['uc7','UCV7'],['uc3','UCV3']])if(window[v])fetch(f+'.json?v='+window[v],{priority:'low'}).then(r=>r.arrayBuffer()).catch(()=>{})},1500);
-(async()=>{if(A.bakim&&!await ustaMi(A.usta||[]))return bakimAc();kur()})()})();
+/* tarayıcı ayar.js'yi 10 dakika saklar: bakım yazıyorsa bir de tazesine bakılır */
+(async()=>{if(A.bakim)try{A.bakim=(await ayarOku()).bakim}catch{}if(A.bakim&&!await ustaMi(A.usta||[]))return bakimAc();kur()})()})();
