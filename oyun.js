@@ -2223,9 +2223,9 @@ const icV=v=>!!ODA[v]||['at','gezinek','gezat'].includes(v);
 for(const[k,s]of[['hol',5],['jer',11],['mon',7],['ang',3],['sim',21],['sar',4]]){BEAST[k]=BEAST[k+'d']=sigirC({k,c:'d',s});BEAST[k+'e']=sigirC({k,c:'e',s})}BEAST.inek=BEAST.hol;
 /* ===== AHIRIN İÇİ: yalnız içerisi, karşıdan. Yemlik önde, hayvanlar arkasında sana bakar =====
    dünya: x 0..OD.w, arka duvar y -H..0, zemin y 0..F */
-const OB={dar:{H:254,F:402,E:86,r:3,y:46},genis:{H:192,F:374,E:62,r:3,y:28}},OM={inek:[1.5,104],besi:[1.5,104],koyun:[1.75,104],kumes:[1.9,80],at:[1.55,122]};
+const OB={dar:{H:254,F:402,E:86,r:3,y:46},genis:{H:192,F:374,E:62,r:3,y:28}},OM={inek:[1.5,104],besi:[1.42,104],koyun:[1.75,104],kumes:[1.9,80],at:[1.55,122]};
 let OD={v:'inek',n:'dar',w:700,k:0,m:1.5},odSon=null;
-const odP=y=>.84+.32*Math.max(0,y)/OB[OD.n].F,odB=()=>OB[OD.n],odK=(v,k)=>OM[v][0]*(k<=2?1.45:k<=6?1.12:1),odR=(n,k)=>Math.min(OB[n].r,n==='dar'?k<=2?1:k<=8?2:3:k<=4?1:k<=12?2:3);
+const odP=y=>.84+.32*Math.max(0,y)/OB[OD.n].F,odB=()=>OB[OD.n],odK=(v,k)=>OM[v][0]*(k<=2&&v!=='besi'?1.45:k<=6?1.12:1),odR=(n,k)=>Math.min(OB[n].r,n==='dar'?k<=2?1:k<=8?2:3:k<=4?1:k<=12?2:3);
 const odV=()=>view==='gezinek'?'inek':view==='gezat'?'at':view,odL=()=>view==='gezinek'?gz?.f.a||[]:view==='gezat'?gz?.f.hh||[]:view==='at'?S.atl:icerde(view);
 const odNeed=(v,n,k)=>Math.ceil(k/odR(n,k))*OM[v][1]*odK(v,k)/OM[v][0]+130;
 function odYerles(r){const n=r.width<r.height*1.05?'dar':'genis',B=OB[n],T=B.H+B.F+B.E,v=odV(),k=odL().length,b=Math.max(r.height/T,n==='dar'?.72:.58),W=Math.max(r.width/b,odNeed(v,n,k));OD={v,n,w:W,k,m:odK(v,k)};
@@ -3059,7 +3059,8 @@ const YENI=[
   ['inek','İkiz yavrular',()=>`İnekler çoğunlukla tek doğurur, bazen (yüzde ${Math.round(GEB.inek.ikiz*100)}) ikiz olur. Koyunlarda ikiz daha sık: yüzde ${Math.round(GEB.koyun.ikiz*100)}, Sakız'da yüzde ${Math.round(KOYI[2].ikiz*100)}. Gebe hayvanın üstünde artık emzik görünür.`],
   ['ambar','Üstteki düğmeler','Ambar ile Köygram yer değiştirdi.']]},
  {n:46,g:'31 Aralık (beşinci güncelleme)',l:[
-  ['at','Tay koşarak açıyor','Çiftlik hazırlanırken artık tayımız dörtnala koşuyor. Gebe hayvanın üstündeki emzik de küçüldü.']]}];
+  ['at','Tay koşarak açıyor','Çiftlik hazırlanırken artık tayımız dörtnala koşuyor. Gebe hayvanın üstündeki emzik de küçüldü.'],
+  ['inek','Et sığırları küçüldü','Et ahırında bir iki hayvan varken çok iri görünüyorlardı, artık daha ufaklar.']]}];
 const yenK=v=>`<div class="kart"><h3>${v.g}</h3>${v.l.map(([i,b,t])=>`<div class="bilgi" style="margin-top:10px">${ic(i)}<span>${b}</span></div><p style="margin-top:4px">${typeof t==='function'?t():t}</p>`).join('')}</div>`;
 function yenAc(l){put($('yent'),[...l].reverse().map(yenK).join('')+'<button class="btn wide">Anladım</button>');$('yent').querySelector('.btn.wide').onclick=()=>{yenTamam();$('dYen').close()};$('dYen').showModal();$('dYen').scrollTop=0;$('yent').scrollTop=0}
 /* okundu sayılması için Anladım ya da Kapat'a basılması gerekir; başka bir şey kapatırsa birkaç saniye sonra yine açılır */
