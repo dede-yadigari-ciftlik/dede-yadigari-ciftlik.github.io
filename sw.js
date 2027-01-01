@@ -1,4 +1,4 @@
-const V='a2bd03c2f3',L=['./','oyun.js?v=a2bd03c2f3','sunucu.js?v=a2bd03c2f3','supabase.js?v=a2bd03c2f3','mahalleler.json','uc1.json?v=7824661636','uc2.json?v=7824661636','uc3.json?v=c4542433b8','uc4.json?v=c80ac252f4','uc5.json?v=82d60a09cd','uc6.json?v=475d7dfa3d','uc7.json?v=56d08109d5','baloo-latin.woff2','baloo-latin-ext.woff2','ikon-192.png','logo.svg','manifest.webmanifest'];
+const V='b21ee2ddfe',L=['./','oyun.js?v=b21ee2ddfe','sunucu.js?v=b21ee2ddfe','supabase.js?v=b21ee2ddfe','mahalleler.json','uc1.json?v=7824661636','uc2.json?v=7824661636','uc3.json?v=c4542433b8','uc4.json?v=c80ac252f4','uc5.json?v=82d60a09cd','uc6.json?v=475d7dfa3d','uc7.json?v=56d08109d5','baloo-latin.woff2','baloo-latin-ext.woff2','ikon-192.png','logo.svg','manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(L)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
