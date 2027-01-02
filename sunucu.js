@@ -41,7 +41,7 @@ window.OYUNTAZE=()=>yeni();
 window.KMP=Object.fromEntries(['durum','al'].map(k=>[k,async()=>{const{data,error}=await sb.rpc('kampanya_'+k);if(error)throw hata();return data}]));
 /* yarış: sonuç, puan ve ödül sunucuda (sema6.sql) */
 window.KOSU=Object.fromEntries([['durum','kosu_durum'],['kayit','kosu_kayit','no'],['odul','kosu_odul','anahtar']].map(([k,f,p])=>[k,async v=>{const{data,error}=await sb.rpc(f,p?{[p]:v}:undefined);if(error)throw Object.assign(hata(),{code:error.code});return data}]));
-/* hediye, takas, borç, ilan kararı ve kahvede arkadaşla tavla (sema10.sql) */
+window.KOSU.gir=async(no,bedel)=>{const{data,error}=await sb.rpc('kosu_gir',{no,bedel});if(error)throw Object.assign(hata(),{code:error.code});return data};/* hediye, takas, borç, ilan kararı ve kahvede arkadaşla tavla (sema10.sql) */
 const rpc=async(f,p)=>{const{data,error}=await sb.rpc(f,p).then(r=>r,()=>({error:1}));if(error)throw Object.assign(hata(),{code:error.code});return data};
 window.KARAR={ver:(kimden,teklif,sonuc,anahtar)=>rpc('karar_ver',{kimden,teklif,sonuc,anahtar}),bak:()=>rpc('karar_bak')};
 window.TAVLA={kur:(altin,davet)=>rpc('tavla_kur',{altin,davet:davet||null}),katil:masa=>rpc('tavla_katil',{masa}),durum:masa=>rpc('tavla_durum',{masa}),hamle:(masa,no,yap,adim=[])=>rpc('tavla_hamle',{masa,no,yap,adim}),salon:()=>rpc('tavla_salon')};
